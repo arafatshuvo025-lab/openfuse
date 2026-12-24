@@ -1,0 +1,21 @@
+{
+  "name": "OpenFuse",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "forwardPorts": [8081, 8787],
+  "portsAttributes": {
+    "8081": {
+      "label": "OpenFuse Web",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    },
+    "8787": {
+      "label": "OpenFuse API",
+      "onAutoForward": "notify",
+      "visibility": "public"
+    }
+  },
+  "postStartCommand": "bash scripts/codespace-start.sh"
+}
