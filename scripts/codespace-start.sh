@@ -2,6 +2,7 @@
 # OpenFuse Codespace autostart: browser worker + API (8787) + Expo web (8081).
 # Idempotent: safe to run repeatedly; already-listening services are left alone.
 set -u
+export PATH="$PATH:/usr/local/share/npm-global/bin:$HOME/.local/share/pnpm"
 cd "$(dirname "$0")/.." || exit 1
 LOG_DIR="/tmp/openfuse-logs"
 mkdir -p "$LOG_DIR"
@@ -54,4 +55,10 @@ else
   CI=1 EXPO_NO_TELEMETRY=1 setsid nohup pnpm dev:web >>"$LOG_DIR/web.log" 2>&1 </dev/null 9>&- &
   echo $! >"$LOG_DIR/web.pid"
 fi
+# Wait until services are listening so postStart does not finish early.
+for i in $(seq 1 40); do
+  if port_listening 8787 && port_listening 8081; then break; fi
+  echo "Waiting for services to listen ($i/40)..."
+  sleep 3
+done
 echo "Autostart done. Logs: $LOG_DIR"
